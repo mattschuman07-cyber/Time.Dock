@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- PWA Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TimeDock">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Employee time tracking and workforce management">
+  
+  <!-- Icons -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%2310b981' width='180' height='180' rx='40'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-size='70' fill='white' font-weight='bold'>TD</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>⏰</text></svg>">
+  
+  <title>TimeDock - Time Tracking</title>
+  
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  
+  <!-- React -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Minimal Professional Color System */
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #f1f5f9;
+      --bg-elevated: #ffffff;
+      
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --text-tertiary: #94a3b8;
+      
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #dbeafe;
+      --accent-subtle: #eff6ff;
+      
+      --success: #10b981;
+      --success-light: #d1fae5;
+      
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      --border-strong: #cbd5e1;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+      
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 0.75rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 3rem;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-tertiary: #334155;
+      --bg-elevated: #1e293b;
+      
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-tertiary: #64748b;
+      
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-light: #1e3a8a;
+      --accent-subtle: #1e40af;
+      
+      --border: #334155;
+      --border-light: #1e293b;
+      --border-strong: #475569;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      padding-bottom: env(safe-area-inset-bottom);
+      font-size: 15px;
+      letter-spacing: -0.011em;
+    }
+
+    input, select, textarea, button {
+      font-size: 15px !important;
+      font-family: inherit;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-primary);
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-elevated);
+      padding: 1rem 1.5rem;
+      padding-top: max(1rem, env(safe-area-inset-top));
+      padding-left: max(1.5rem, env(safe-area-inset-left));
+      padding-right: max(1.5rem, env(safe-area-inset-right));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent) 0%, #1d4ed8 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: white;
+      letter-spacing: -0.02em;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-toggle {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 40px;
+      font-size: 0.875rem;
+    }
+
+    .lang-toggle:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0.5rem;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: var(--radius-md);
+      transition: all 0.15s ease;
+      font-size: 1.125rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    /* Main Container */
+    .main {
+      padding: var(--spacing-2xl) var(--spacing-lg);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Typography Scale */
+    h1, h2, h3, h4, h5, h6 {
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+
+    /* Monospace for data */
+    .mono {
+      font-family: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+      letter-spacing: -0.01em;
+    }
+
+    /* Landing Page */
+    .landing {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .landing-logo {
+      width: 120px;
+      height: 120px;
+      background: var(--accent);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      font-size: 3rem;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+
+    .landing-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .landing-subtitle {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .role-selector {
+      display: grid;
+      gap: 1rem;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .role-card {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .role-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-tertiary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px var(--shadow);
+    }
+
+    .role-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .role-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .role-desc {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    /* Auth Forms */
+    .auth-container {
+      max-width: 450px;
+      margin: 2rem auto;
+    }
+
+    .auth-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2.5rem;
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .auth-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 0.875rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.875rem;
+      min-height: 48px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      color: var(--text-primary);
+      font-size: 16px;
+      transition: all 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      letter-spacing: -0.011em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #dc2626;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      min-height: 36px;
+      font-weight: 500;
+    }
+
+    .auth-toggle {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .auth-link {
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .auth-link:hover {
+      text-decoration: underline;
+    }
+
+    .company-code-display {
+      background: var(--accent-light);
+      border: 2px dashed var(--accent);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: center;
+    }
+
+    .company-code-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .company-code {
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+
+    .alert-success {
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .alert-info {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid #3b82f6;
+      color: #3b82f6;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-secondary);
+    }
+
+    .spinner {
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Dashboard */
+    .dashboard-header {
+      margin-bottom: 2rem;
+    }
+
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-elevated);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .user-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .user-role {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
+    .status-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-2xl);
+      margin-bottom: var(--spacing-xl);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .status-label {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-lg);
+      letter-spacing: -0.02em;
+    }
+
+    .status-text.working {
+      color: var(--accent);
+    }
+
+    .status-text.off {
+      color: var(--text-secondary);
+    }
+
+    .clock-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 2.75rem;
+      font-weight: 600;
+      margin: var(--spacing-lg) 0;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .clock-btn {
+      width: 100%;
+      min-height: 64px;
+      padding: var(--spacing-lg);
+      font-size: 1.125rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: -0.015em;
+      box-shadow: var(--shadow-md);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .clock-btn:active {
+      transform: scale(0.98);
+    }
+
+    .clock-btn.in {
+      background: var(--accent);
+      color: white;
+    }
+
+    .clock-btn.in:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .clock-btn.out {
+      background: var(--danger);
+      color: white;
+    }
+
+    .clock-btn.out:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xl);
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-lg);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-label {
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 0.625rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    /* Timesheet Styles */
+    .timesheet-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .week-nav button {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 2.5rem;
+      height: 2.5rem;
+      min-height: 44px;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .week-nav button:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--accent);
+    }
+
+    .week-display {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-primary);
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .shift-list {
+      margin-bottom: 2rem;
+    }
+
+    .shift-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 2px 4px var(--shadow);
+    }
+
+    .shift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .shift-date {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-primary);
+    }
+
+    .shift-duration {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .shift-time {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .shift-pay {
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .shift-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      min-height: 40px;
+    }
+
+    .summary-card {
+      background: var(--bg-secondary);
+      border: 2px solid var(--accent);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 8px var(--shadow);
+    }
+
+    .summary-title {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-top: 1rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--accent);
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-content {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 8px 24px var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-header {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Settings Styles */
+    .settings-container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .settings-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .settings-section-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .rate-preview {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .info-value {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* Employer Styles */
+    .employee-list {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .employee-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      box-shadow: 0 2px 4px var(--shadow);
+      transition: all 0.2s;
+    }
+
+    .employee-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 8px var(--shadow);
+    }
+
+    .employee-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .employee-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .employee-email {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .employee-hours {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .employee-timesheet-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .employee-info-banner {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .main {
+        padding: 1.5rem 1rem;
+      }
+      
+      .auth-card {
+        padding: 2rem 1.5rem;
+      }
+      
+      .landing-title {
+        font-size: 2rem;
+      }
+
+      .week-display {
+        font-size: 0.875rem;
+        min-width: 150px;
+      }
+
+      .modal-content {
+        padding: 1.5rem;
+        margin: 1rem;
+      }
+
+      .settings-container {
+        padding: 0;
+      }
+
+      .settings-section {
+        padding: 1.25rem;
+      }
+
+      .employee-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .employee-hours {
+        text-align: left;
+        width: 100%;
+      }
+
+      .employee-info-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .employee-info-banner > div:last-child {
+        text-align: left;
+        width: 100%;
+      }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      .app {
+        min-height: -webkit-fill-available;
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ============= TRANSLATIONS =============
+    const translations = {
+      en: {
+        appName: 'TimeDock',
+        tagline: 'Simple time tracking for teams',
+        chooseRole: 'Choose Your Role',
+        employee: 'Employee',
+        employer: 'Employer',
+        employeeDesc: 'Track your hours and manage timesheets',
+        employerDesc: 'Manage team and view employee hours',
+        signIn: 'Sign In',
+        signUp: 'Sign Up',
+        email: 'Email',
+        password: 'Password',
+        companyCode: 'Company Code',
+        companyName: 'Company Name',
+        fullName: 'Full Name',
+        createAccount: 'Create Account',
+        alreadyHaveAccount: 'Already have an account?',
+        dontHaveAccount: "Don't have an account?",
+        signInHere: 'Sign in here',
+        signUpHere: 'Sign up here',
+        loading: 'Loading...',
+        yourCompanyCode: 'Your Company Code',
+        shareWithEmployees: 'Share this code with your employees',
+        currentStatus: 'Current Status',
+        working: 'Currently Working',
+        clockedOut: 'Clocked Out',
+        clockIn: 'Clock In',
+        clockOut: 'Clock Out',
+        today: 'Today',
+        thisWeek: 'This Week',
+        overtime: 'Overtime',
+        estimatedPay: 'Est. Pay',
+        signOut: 'Sign Out',
+        back: 'Back',
+        invalidCode: 'Invalid company code',
+        registrationSuccess: 'Registration successful! Please sign in.',
+        employeeWelcome: 'Welcome, Employee',
+        employerWelcome: 'Welcome, Employer',
+      },
+      es: {
+        appName: 'TimeDock',
+        tagline: 'Control de tiempo simple para equipos',
+        chooseRole: 'Elige Tu Rol',
+        employee: 'Empleado',
+        employer: 'Empleador',
+        employeeDesc: 'Registra tus horas y gestiona horarios',
+        employerDesc: 'Gestiona equipo y ve horas de empleados',
+        signIn: 'Iniciar Sesión',
+        signUp: 'Registrarse',
+        email: 'Correo Electrónico',
+        password: 'Contraseña',
+        companyCode: 'Código de Empresa',
+        companyName: 'Nombre de Empresa',
+        fullName: 'Nombre Completo',
+        createAccount: 'Crear Cuenta',
+        alreadyHaveAccount: '¿Ya tienes cuenta?',
+        dontHaveAccount: '¿No tienes cuenta?',
+        signInHere: 'Inicia sesión aquí',
+        signUpHere: 'Regístrate aquí',
+        loading: 'Cargando...',
+        yourCompanyCode: 'Tu Código de Empresa',
+        shareWithEmployees: 'Comparte este código con tus empleados',
+        currentStatus: 'Estado Actual',
+        working: 'Trabajando Actualmente',
+        clockedOut: 'Fuera de Turno',
+        clockIn: 'Entrar',
+        clockOut: 'Salir',
+        today: 'Hoy',
+        thisWeek: 'Esta Semana',
+        overtime: 'Horas Extra',
+        estimatedPay: 'Pago Est.',
+        signOut: 'Cerrar Sesión',
+        back: 'Volver',
+        invalidCode: 'Código de empresa inválido',
+        registrationSuccess: '¡Registro exitoso! Por favor inicia sesión.',
+        employeeWelcome: 'Bienvenido, Empleado',
+        employerWelcome: 'Bienvenido, Empleador',
+      }
+    };
+
+    // ============= FIREBASE PLACEHOLDER =============
+    // NOTE: User needs to replace this with their actual Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyC6pl0i608fvrF31oNVNM86vnoQbyWAHws",
+      authDomain: "timedock-4e73b.firebaseapp.com",
+      projectId: "timedock-4e73b",
+      storageBucket: "timedock-4e73b.firebasestorage.app",
+      messagingSenderId: "219821532042",
+      appId: "1:219821532042:web:4cc0ab578bccfb838ade73"
+    };
+
+    // Initialize Firebase
+    let db = null;
+    let auth = null;
+    let isFirebaseConfigured = false;
+
+    try {
+      if (firebaseConfig.apiKey !== "YOUR_API_KEY_HERE") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        auth = firebase.auth();
+        isFirebaseConfigured = true;
+      }
+    } catch (error) {
+      console.error("Firebase initialization error:", error);
+    }
+
+    // ============= UTILITY FUNCTIONS =============
+    const generateCompanyCode = () => {
+      return Math.random().toString(36).substring(2, 8).toUpperCase();
+    };
+
+    const formatTime = (date) => {
+      return new Date(date).toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    };
+
+    const formatDate = (date) => {
+      return new Date(date).toLocaleDateString('en-US', { 
+        weekday: 'short',
+        month: 'numeric',
+        day: 'numeric'
+      });
+    };
+
+    const formatDuration = (minutes) => {
+      const hours = Math.floor(minutes / 60);
+      const mins = Math.round(minutes % 60);
+      return `${hours}h ${mins}m`;
+    };
+
+    const getWeekStart = (date) => {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday as start
+      const weekStart = new Date(d.setDate(diff));
+      weekStart.setHours(0, 0, 0, 0);
+      return weekStart;
+    };
+
+    const getWeekEnd = (date) => {
+      const start = getWeekStart(date);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23, 59, 59, 999);
+      return end;
+    };
+
+    const isSameDay = (date1, date2) => {
+      const d1 = new Date(date1);
+      const d2 = new Date(date2);
+      return d1.getFullYear() === d2.getFullYear() &&
+             d1.getMonth() === d2.getMonth() &&
+             d1.getDate() === d2.getDate();
+    };
+
+    const isSameWeek = (date1, date2) => {
+      const start1 = getWeekStart(date1);
+      const start2 = getWeekStart(date2);
+      return isSameDay(start1, start2);
+    };
+
+    // ============= MAIN APP =============
+    function App() {
+      const [lang, setLang] = useState('en');
+      const [user, setUser] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [view, setView] = useState('landing'); // landing, employee-auth, employer-auth, employee-dash, employer-dash
+      const [authMode, setAuthMode] = useState('signin'); // signin, signup
+
+      const t = translations[lang];
+
+      useEffect(() => {
+        // Check if Firebase is configured
+        if (!isFirebaseConfigured) {
+          setLoading(false);
+          return;
+        }
+
+        // Auth state listener
+        const unsubscribe = auth.onAuthStateChanged(async (firebaseUser) => {
+          if (firebaseUser) {
+            // Get user data from Firestore
+            const userDoc = await db.collection('users').doc(firebaseUser.uid).get();
+            if (userDoc.exists) {
+              const userData = userDoc.data();
+              setUser({
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                ...userData
+              });
+              
+              // Set view based on role
+              if (userData.role === 'employer') {
+                setView('employer-dash');
+              } else {
+                setView('employee-dash');
+              }
+            }
+          } else {
+            setUser(null);
+            setView('landing');
+          }
+          setLoading(false);
+        });
+
+        return () => unsubscribe();
+      }, []);
+
+      const toggleLang = () => {
+        setLang(lang === 'en' ? 'es' : 'en');
+      };
+
+      if (!isFirebaseConfigured) {
+        return <SetupInstructions />;
+      }
+
+      if (loading) {
+        return (
+          <div className="app">
+            <div className="loading">
+              <div className="spinner"></div>
+              <div>{t.loading}</div>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="app">
+          <Header 
+            lang={lang} 
+            toggleLang={toggleLang} 
+            user={user} 
+            setUser={setUser}
+            setView={setView}
+            t={t}
+          />
+          
+          <main className="main">
+            {view === 'landing' && (
+              <Landing setView={setView} t={t} />
+            )}
+            
+            {view === 'employee-auth' && (
+              <EmployeeAuth 
+                mode={authMode} 
+                setMode={setAuthMode}
+                setView={setView}
+                t={t}
+              />
+            )}
+            
+            {view === 'employer-auth' && (
+              <EmployerAuth 
+                mode={authMode} 
+                setMode={setAuthMode}
+                setView={setView}
+                t={t}
+              />
+            )}
+            
+            {view === 'employee-dash' && user && (
+              <EmployeeDashboard user={user} t={t} />
+            )}
+            
+            {view === 'employer-dash' && user && (
+              <EmployerDashboard user={user} t={t} />
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    // ============= COMPONENTS =============
+    function Header({ lang, toggleLang, user, setUser, setView, t }) {
+      const handleSignOut = async () => {
+        if (isFirebaseConfigured) {
+          await auth.signOut();
+        }
+        setUser(null);
+        setView('landing');
+      };
+
+      return (
+        <header className="header">
+          <div className="logo">
+            <div className="logo-icon">TD</div>
+            <div className="logo-text">{t.appName}</div>
+          </div>
+          <div className="header-actions">
+            <button className="lang-toggle" onClick={toggleLang}>
+              {lang === 'en' ? '🇪🇸 ES' : '🇺🇸 EN'}
+            </button>
+            {user && (
+              <button className="icon-btn" onClick={handleSignOut} title={t.signOut}>
+                🚪
+              </button>
+            )}
+          </div>
+        </header>
+      );
+    }
+
+    function Landing({ setView, t }) {
+      return (
+        <div className="landing fade-in">
+          <div className="landing-logo">TD</div>
+          <h1 className="landing-title">{t.appName}</h1>
+          <p className="landing-subtitle">{t.tagline}</p>
+          
+          <div className="role-selector">
+            <div className="role-card" onClick={() => setView('employee-auth')}>
+              <div className="role-icon">👤</div>
+              <div className="role-title">{t.employee}</div>
+              <div className="role-desc">{t.employeeDesc}</div>
+            </div>
+            
+            <div className="role-card" onClick={() => setView('employer-auth')}>
+              <div className="role-icon">👔</div>
+              <div className="role-title">{t.employer}</div>
+              <div className="role-desc">{t.employerDesc}</div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function EmployeeAuth({ mode, setMode, setView, t }) {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [fullName, setFullName] = useState('');
+      const [companyCode, setCompanyCode] = useState('');
+      const [error, setError] = useState('');
+      const [success, setSuccess] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setSuccess('');
+        setLoading(true);
+
+        console.log('🚀 Starting employee signup process...');
+
+        try {
+          if (mode === 'signin') {
+            console.log('📧 Attempting employee sign in...');
+            await auth.signInWithEmailAndPassword(email, password);
+            console.log('✅ Employee sign in successful!');
+          } else {
+            console.log('📝 Creating new employee account...');
+            console.log('Email:', email);
+            console.log('Company Code:', companyCode);
+            
+            // Verify company code exists
+            console.log('Step 1: Verifying company code...');
+            const companiesSnapshot = await db.collection('companies')
+              .where('code', '==', companyCode.toUpperCase())
+              .get();
+            
+            if (companiesSnapshot.empty) {
+              console.error('❌ Invalid company code!');
+              setError(t.invalidCode);
+              setLoading(false);
+              return;
+            }
+
+            const companyDoc = companiesSnapshot.docs[0];
+            const companyId = companyDoc.id;
+            console.log('✅ Company found:', companyId);
+
+            // Create user
+            console.log('Step 2: Creating Firebase Auth user...');
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            console.log('✅ Auth user created:', userCredential.user.uid);
+            
+            // Save user data
+            console.log('Step 3: Creating user document...');
+            await db.collection('users').doc(userCredential.user.uid).set({
+              email: email,
+              fullName: fullName,
+              role: 'employee',
+              companyId: companyId,
+              companyCode: companyCode.toUpperCase(),
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            console.log('✅ User document created!');
+
+            setSuccess(t.registrationSuccess);
+            console.log('🎉 Employee signup complete!');
+            setTimeout(() => setMode('signin'), 2000);
+          }
+        } catch (err) {
+          console.error('❌ ERROR:', err);
+          console.error('Error code:', err.code);
+          console.error('Error message:', err.message);
+          setError(err.message);
+        }
+        
+        setLoading(false);
+        console.log('Loading state set to false');
+      };
+
+      return (
+        <div className="auth-container fade-in">
+          <button className="btn btn-secondary" onClick={() => setView('landing')} style={{marginBottom: '1rem'}}>
+            ← {t.back}
+          </button>
+          
+          <div className="auth-card">
+            <h2 className="auth-title">
+              {mode === 'signin' ? t.signIn : t.signUp} - {t.employee}
+            </h2>
+            <p className="auth-subtitle">{t.employeeDesc}</p>
+
+            {error && <div className="alert alert-error">{error}</div>}
+            {success && <div className="alert alert-success">{success}</div>}
+
+            <form onSubmit={handleSubmit}>
+              {mode === 'signup' && (
+                <>
+                  <div className="form-group">
+                    <label className="form-label">{t.fullName}</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">{t.companyCode}</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={companyCode}
+                      onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}
+                      placeholder="ABC123"
+                      maxLength="6"
+                      required
+                      style={{textTransform: 'uppercase', letterSpacing: '0.2em'}}
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="form-group">
+                <label className="form-label">{t.email}</label>
+                <input
+                  type="email"
+                  className="form-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">{t.password}</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength="6"
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? t.loading : (mode === 'signin' ? t.signIn : t.createAccount)}
+              </button>
+            </form>
+
+            <div className="auth-toggle">
+              {mode === 'signin' ? (
+                <>
+                  {t.dontHaveAccount}{' '}
+                  <span className="auth-link" onClick={() => setMode('signup')}>
+                    {t.signUpHere}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {t.alreadyHaveAccount}{' '}
+                  <span className="auth-link" onClick={() => setMode('signin')}>
+                    {t.signInHere}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function EmployerAuth({ mode, setMode, setView, t }) {
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [companyName, setCompanyName] = useState('');
+      const [fullName, setFullName] = useState('');
+      const [error, setError] = useState('');
+      const [loading, setLoading] = useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+        setLoading(true);
+
+        console.log('🚀 Starting signup process...');
+
+        try {
+          if (mode === 'signin') {
+            console.log('📧 Attempting sign in...');
+            await auth.signInWithEmailAndPassword(email, password);
+            console.log('✅ Sign in successful!');
+          } else {
+            console.log('📝 Creating new employer account...');
+            console.log('Email:', email);
+            
+            // Create user
+            console.log('Step 1: Creating Firebase Auth user...');
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            console.log('✅ Auth user created:', userCredential.user.uid);
+            
+            const companyCode = generateCompanyCode();
+            console.log('Step 2: Generated company code:', companyCode);
+
+            // Create company
+            console.log('Step 3: Creating company document...');
+            const companyRef = await db.collection('companies').add({
+              name: companyName,
+              code: companyCode,
+              ownerId: userCredential.user.uid,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            console.log('✅ Company created with ID:', companyRef.id);
+
+            // Save user data
+            console.log('Step 4: Creating user document...');
+            await db.collection('users').doc(userCredential.user.uid).set({
+              email: email,
+              fullName: fullName,
+              role: 'employer',
+              companyId: companyRef.id,
+              companyCode: companyCode,
+              companyName: companyName,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            console.log('✅ User document created!');
+            console.log('🎉 Signup complete! Should redirect now...');
+          }
+        } catch (err) {
+          console.error('❌ ERROR:', err);
+          console.error('Error code:', err.code);
+          console.error('Error message:', err.message);
+          setError(err.message);
+        }
+        
+        setLoading(false);
+        console.log('Loading state set to false');
+      };
+
+      return (
+        <div className="auth-container fade-in">
+          <button className="btn btn-secondary" onClick={() => setView('landing')} style={{marginBottom: '1rem'}}>
+            ← {t.back}
+          </button>
+          
+          <div className="auth-card">
+            <h2 className="auth-title">
+              {mode === 'signin' ? t.signIn : t.signUp} - {t.employer}
+            </h2>
+            <p className="auth-subtitle">{t.employerDesc}</p>
+
+            {error && <div className="alert alert-error">{error}</div>}
+
+            <form onSubmit={handleSubmit}>
+              {mode === 'signup' && (
+                <>
+                  <div className="form-group">
+                    <label className="form-label">{t.fullName}</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">{t.companyName}</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      required
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="form-group">
+                <label className="form-label">{t.email}</label>
+                <input
+                  type="email"
+                  className="form-input"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">{t.password}</label>
+                <input
+                  type="password"
+                  className="form-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength="6"
+                />
+              </div>
+
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? t.loading : (mode === 'signin' ? t.signIn : t.createAccount)}
+              </button>
+            </form>
+
+            <div className="auth-toggle">
+              {mode === 'signin' ? (
+                <>
+                  {t.dontHaveAccount}{' '}
+                  <span className="auth-link" onClick={() => setMode('signup')}>
+                    {t.signUpHere}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {t.alreadyHaveAccount}{' '}
+                  <span className="auth-link" onClick={() => setMode('signin')}>
+                    {t.signInHere}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function EmployeeDashboard({ user, t }) {
+      const [activeShift, setActiveShift] = useState(null);
+      const [currentTime, setCurrentTime] = useState(new Date());
+      const [view, setView] = useState('dashboard'); // 'dashboard', 'timesheet', or 'settings'
+      const [shifts, setShifts] = useState([]);
+      const [currentWeek, setCurrentWeek] = useState(new Date());
+      const [settings, setSettings] = useState({
+        hourlyRate: 15,
+        overtimeRate: 22.50
+      });
+
+      useEffect(() => {
+        const interval = setInterval(() => {
+          setCurrentTime(new Date());
+        }, 1000);
+        return () => clearInterval(interval);
+      }, []);
+
+      useEffect(() => {
+        // Load settings
+        const loadSettings = async () => {
+          try {
+            const settingsDoc = await db.collection('userSettings').doc(user.uid).get();
+            if (settingsDoc.exists) {
+              const data = settingsDoc.data();
+              console.log('⚙️ Loaded settings:', data);
+              setSettings(data);
+            } else {
+              console.log('⚙️ No settings found, using defaults');
+            }
+          } catch (error) {
+            console.error('❌ Error loading settings:', error);
+          }
+        };
+        loadSettings();
+      }, [user.uid]);
+
+      useEffect(() => {
+        // Check for active shift
+        const checkActiveShift = async () => {
+          const shiftsSnapshot = await db.collection('shifts')
+            .where('userId', '==', user.uid)
+            .where('clockOut', '==', null)
+            .limit(1)
+            .get();
+          
+          if (!shiftsSnapshot.empty) {
+            setActiveShift({ id: shiftsSnapshot.docs[0].id, ...shiftsSnapshot.docs[0].data() });
+          }
+        };
+        
+        checkActiveShift();
+      }, [user.uid]);
+
+      useEffect(() => {
+        // Load all shifts with real-time updates
+        console.log('📊 Setting up shifts listener...');
+        const unsubscribe = db.collection('shifts')
+          .where('userId', '==', user.uid)
+          .onSnapshot((snapshot) => {
+            const shiftsData = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            }));
+            // Sort in JavaScript instead of requiring Firestore index
+            shiftsData.sort((a, b) => new Date(b.clockIn) - new Date(a.clockIn));
+            console.log('📊 Shifts updated:', shiftsData.length, 'shifts');
+            setShifts(shiftsData);
+          }, (error) => {
+            console.error('❌ Shifts listener error:', error);
+          });
+        
+        return () => unsubscribe();
+      }, [user.uid]);
+
+      const handleClockIn = async () => {
+        console.log('🕐 Clocking in...');
+        
+        // Check if already clocked in
+        if (activeShift) {
+          alert('You are already clocked in!');
+          return;
+        }
+        
+        const now = new Date().toISOString();
+        const shiftData = {
+          userId: user.uid,
+          companyId: user.companyId,
+          clockIn: now,
+          clockOut: null,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        
+        try {
+          const docRef = await db.collection('shifts').add(shiftData);
+          console.log('✅ Clocked in! Shift ID:', docRef.id);
+          
+          setActiveShift({ 
+            id: docRef.id, 
+            ...shiftData 
+          });
+        } catch (error) {
+          console.error('❌ Clock in error:', error);
+          alert('Error clocking in: ' + error.message);
+        }
+      };
+
+      const handleClockOut = async () => {
+        console.log('🕐 Clocking out...');
+        if (!activeShift || !activeShift.id) {
+          console.error('❌ No active shift found');
+          return;
+        }
+        
+        const now = new Date().toISOString();
+        const duration = (new Date(now) - new Date(activeShift.clockIn)) / 1000 / 60;
+        
+        console.log('Active shift ID:', activeShift.id);
+        console.log('Clock in:', activeShift.clockIn);
+        console.log('Clock out:', now);
+        console.log('Duration (minutes):', duration);
+        
+        try {
+          await db.collection('shifts').doc(activeShift.id).update({
+            clockOut: now,
+            duration: duration
+          });
+          
+          console.log('✅ Clocked out successfully!');
+          
+          // Update local shifts state
+          const updatedShift = {
+            ...activeShift,
+            clockOut: now,
+            duration: duration
+          };
+          
+          setShifts(prevShifts => {
+            const filtered = prevShifts.filter(s => s.id !== activeShift.id);
+            return [...filtered, updatedShift];
+          });
+          
+          setActiveShift(null);
+        } catch (error) {
+          console.error('❌ Clock out error:', error);
+          alert('Error clocking out: ' + error.message);
+        }
+      };
+
+      const getCurrentShiftDuration = () => {
+        if (!activeShift) return 0;
+        return (new Date() - new Date(activeShift.clockIn)) / 1000 / 60;
+      };
+
+      const getTodayShifts = () => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        return shifts.filter(shift => {
+          const shiftDate = new Date(shift.clockIn);
+          return shiftDate >= today && shiftDate < tomorrow && shift.clockOut;
+        });
+      };
+
+      const getTodayMinutes = () => {
+        const todayShifts = getTodayShifts();
+        const completed = todayShifts.reduce((sum, shift) => sum + (shift.duration || 0), 0);
+        const current = getCurrentShiftDuration();
+        return completed + current;
+      };
+
+      const getWeekShifts = (weekDate) => {
+        const weekStart = getWeekStart(weekDate);
+        const weekEnd = getWeekEnd(weekDate);
+        weekEnd.setHours(23, 59, 59, 999);
+        
+        return shifts.filter(shift => {
+          if (!shift.clockOut) return false;
+          const shiftDate = new Date(shift.clockIn);
+          return shiftDate >= weekStart && shiftDate <= weekEnd;
+        }).sort((a, b) => new Date(a.clockIn) - new Date(b.clockIn));
+      };
+
+      const getWeeklyTotals = (weekDate) => {
+        const weekShifts = getWeekShifts(weekDate);
+        const totalMinutes = weekShifts.reduce((sum, shift) => sum + (shift.duration || 0), 0);
+        
+        const regularMinutes = Math.min(totalMinutes, 40 * 60);
+        const overtimeMinutes = Math.max(0, totalMinutes - 40 * 60);
+        
+        const regularPay = (regularMinutes / 60) * settings.hourlyRate;
+        const overtimePay = (overtimeMinutes / 60) * settings.overtimeRate;
+        
+        return {
+          totalMinutes,
+          regularMinutes,
+          overtimeMinutes,
+          regularPay,
+          overtimePay,
+          totalPay: regularPay + overtimePay
+        };
+      };
+
+      const getCurrentWeekMinutes = () => {
+        const totals = getWeeklyTotals(new Date());
+        return totals.totalMinutes;
+      };
+
+      if (view === 'timesheet') {
+        try {
+          return (
+            <EmployeeTimesheet 
+              user={user}
+              shifts={shifts}
+              setShifts={setShifts}
+              currentWeek={currentWeek}
+              setCurrentWeek={setCurrentWeek}
+              settings={settings}
+              onBack={() => setView('dashboard')}
+              t={t}
+              db={db}
+              firebase={firebase}
+            />
+          );
+        } catch (error) {
+          console.error('❌ Timesheet render error:', error);
+          return (
+            <div className="fade-in">
+              <button className="btn btn-secondary" onClick={() => setView('dashboard')}>
+                ← Back to Dashboard
+              </button>
+              <div className="alert alert-error" style={{marginTop: '1rem'}}>
+                Error loading timesheet: {error.message}
+              </div>
+            </div>
+          );
+        }
+      }
+
+      if (view === 'settings') {
+        return (
+          <SettingsPage
+            user={user}
+            settings={settings}
+            setSettings={setSettings}
+            onBack={() => setView('dashboard')}
+            t={t}
+          />
+        );
+      }
+
+      return (
+        <div className="fade-in">
+          <div className="user-info">
+            <div>
+              <div className="user-name">{user.fullName}</div>
+              <div className="user-role">{t.employee}</div>
+            </div>
+            <button 
+              className="icon-btn" 
+              onClick={() => setView('settings')}
+              title="Settings"
+              style={{marginLeft: 'auto'}}
+            >
+              ⚙️
+            </button>
+          </div>
+
+          <div className="status-card">
+            <div className="status-label">{t.currentStatus}</div>
+            <div className={`status-text ${activeShift ? 'working' : 'off'}`}>
+              {activeShift ? t.working : t.clockedOut}
+            </div>
+            
+            {activeShift && (
+              <div className="clock-time">
+                {formatDuration(getCurrentShiftDuration())}
+              </div>
+            )}
+
+            <button 
+              className={`clock-btn ${activeShift ? 'out' : 'in'}`}
+              onClick={activeShift ? handleClockOut : handleClockIn}
+            >
+              {activeShift ? t.clockOut : t.clockIn}
+            </button>
+          </div>
+
+          <div className="stats-grid">
+            <div className="stat-card">
+              <div className="stat-label">{t.today}</div>
+              <div className="stat-value">{formatDuration(getTodayMinutes())}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">{t.thisWeek}</div>
+              <div className="stat-value">{formatDuration(getCurrentWeekMinutes())}</div>
+            </div>
+          </div>
+
+          <button 
+            className="btn btn-primary" 
+            onClick={() => setView('timesheet')}
+            style={{width: '100%', marginTop: '1rem'}}
+          >
+            📋 View Timesheet
+          </button>
+        </div>
+      );
+    }
+
+    // Employee Timesheet Component
+    function EmployeeTimesheet({ user, shifts, setShifts, currentWeek, setCurrentWeek, settings, onBack, t }) {
+      const [editingShift, setEditingShift] = useState(null);
+
+      const weekShifts = shifts.filter(shift => {
+        if (!shift.clockOut) return false;
+        const weekStart = getWeekStart(currentWeek);
+        const weekEnd = getWeekEnd(currentWeek);
+        weekEnd.setHours(23, 59, 59, 999);
+        const shiftDate = new Date(shift.clockIn);
+        return shiftDate >= weekStart && shiftDate <= weekEnd;
+      }).sort((a, b) => new Date(a.clockIn) - new Date(b.clockIn));
+
+      const calculateShiftPay = (shift, allWeekShifts) => {
+        const shiftIndex = allWeekShifts.findIndex(s => s.id === shift.id);
+        let cumulativeMinutes = 0;
+        
+        for (let i = 0; i < shiftIndex; i++) {
+          cumulativeMinutes += allWeekShifts[i].duration || 0;
+        }
+        
+        const regularMinutes = Math.min(shift.duration, Math.max(0, 40 * 60 - cumulativeMinutes));
+        const overtimeMinutes = Math.max(0, shift.duration - regularMinutes);
+        
+        return {
+          regular: (regularMinutes / 60) * settings.hourlyRate,
+          overtime: (overtimeMinutes / 60) * settings.overtimeRate,
+          total: (regularMinutes / 60) * settings.hourlyRate + (overtimeMinutes / 60) * settings.overtimeRate,
+          regularMinutes,
+          overtimeMinutes
+        };
+      };
+
+      const weekTotals = weekShifts.reduce((acc, shift) => {
+        const pay = calculateShiftPay(shift, weekShifts);
+        return {
+          totalMinutes: acc.totalMinutes + shift.duration,
+          regularMinutes: acc.regularMinutes + pay.regularMinutes,
+          overtimeMinutes: acc.overtimeMinutes + pay.overtimeMinutes,
+          regularPay: acc.regularPay + pay.regular,
+          overtimePay: acc.overtimePay + pay.overtime,
+          totalPay: acc.totalPay + pay.total
+        };
+      }, {
+        totalMinutes: 0,
+        regularMinutes: 0,
+        overtimeMinutes: 0,
+        regularPay: 0,
+        overtimePay: 0,
+        totalPay: 0
+      });
+
+      const deleteShift = async (shiftId) => {
+        if (!confirm('Are you sure you want to delete this shift? This cannot be undone.')) {
+          return;
+        }
+        
+        await db.collection('shifts').doc(shiftId).delete();
+        setShifts(shifts.filter(s => s.id !== shiftId));
+      };
+
+      const saveShift = async (updatedShift) => {
+        const clockInTime = new Date(updatedShift.clockIn);
+        const clockOutTime = new Date(updatedShift.clockOut);
+        
+        if (clockOutTime <= clockInTime) {
+          alert('Clock out time must be after clock in time!');
+          return;
+        }
+        
+        const duration = (clockOutTime - clockInTime) / 1000 / 60;
+        
+        await db.collection('shifts').doc(updatedShift.id).update({
+          clockIn: updatedShift.clockIn,
+          clockOut: updatedShift.clockOut,
+          duration: duration
+        });
+        
+        setShifts(shifts.map(s => 
+          s.id === updatedShift.id 
+            ? { ...s, clockIn: updatedShift.clockIn, clockOut: updatedShift.clockOut, duration } 
+            : s
+        ));
+        setEditingShift(null);
+      };
+
+      const goToPreviousWeek = () => {
+        const newWeek = new Date(currentWeek);
+        newWeek.setDate(newWeek.getDate() - 7);
+        setCurrentWeek(newWeek);
+      };
+
+      const goToNextWeek = () => {
+        const newWeek = new Date(currentWeek);
+        newWeek.setDate(newWeek.getDate() + 7);
+        setCurrentWeek(newWeek);
+      };
+
+      const goToCurrentWeek = () => {
+        setCurrentWeek(new Date());
+      };
+
+      const weekStart = getWeekStart(currentWeek);
+      const weekEnd = getWeekEnd(currentWeek);
+      const isCurrentWeek = isSameWeek(currentWeek, new Date());
+
+      return (
+        <div className="fade-in">
+          <button className="btn btn-secondary" onClick={onBack} style={{marginBottom: '1rem'}}>
+            ← Back to Dashboard
+          </button>
+
+          <div className="timesheet-header">
+            <div className="week-nav">
+              <button onClick={goToPreviousWeek}>←</button>
+              <div className="week-display">
+                {formatDate(weekStart)} - {formatDate(weekEnd)}
+              </div>
+              <button onClick={goToNextWeek}>→</button>
+            </div>
+          </div>
+
+          {!isCurrentWeek && (
+            <button className="btn btn-small" onClick={goToCurrentWeek} style={{marginBottom: '1rem', width: '100%'}}>
+              Go to Current Week
+            </button>
+          )}
+
+          {weekShifts.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">📋</div>
+              <div>No shifts recorded this week</div>
+            </div>
+          ) : (
+            <>
+              <div className="shift-list">
+                {weekShifts.map((shift) => {
+                  const pay = calculateShiftPay(shift, weekShifts);
+                  const spansMidnight = !isSameDay(new Date(shift.clockIn), new Date(shift.clockOut));
+                  
+                  return (
+                    <div key={shift.id} className="shift-card">
+                      <div className="shift-header">
+                        <div className="shift-date">
+                          {formatDate(shift.clockIn)}
+                          {spansMidnight && <span style={{color: 'var(--warning)', marginLeft: '0.5rem', fontSize: '0.875rem'}}>⚠️ Multi-day</span>}
+                        </div>
+                        <div className="shift-duration">{formatDuration(shift.duration)}</div>
+                      </div>
+                      <div className="shift-time">
+                        {formatTime(shift.clockIn)} - {formatTime(shift.clockOut)}
+                        {spansMidnight && <span style={{color: 'var(--text-secondary)', fontSize: '0.75rem'}}> ({formatDate(shift.clockOut)})</span>}
+                      </div>
+                      {pay.overtimeMinutes > 0 && (
+                        <div style={{fontSize: '0.75rem', color: 'var(--warning)', marginTop: '0.25rem'}}>
+                          Includes {formatDuration(pay.overtimeMinutes)} overtime
+                        </div>
+                      )}
+                      <div className="shift-pay">${pay.total.toFixed(2)}</div>
+                      <div className="shift-actions">
+                        <button className="btn btn-small" onClick={() => setEditingShift(shift)}>Edit</button>
+                        <button className="btn btn-small" onClick={() => deleteShift(shift.id)}>Delete</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="summary-card">
+                <div className="summary-title">Week Summary</div>
+                <div className="summary-row">
+                  <span>Total Hours</span>
+                  <span>{formatDuration(weekTotals.totalMinutes)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Regular ({formatDuration(weekTotals.regularMinutes)})</span>
+                  <span>${weekTotals.regularPay.toFixed(2)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Overtime ({formatDuration(weekTotals.overtimeMinutes)})</span>
+                  <span>${weekTotals.overtimePay.toFixed(2)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Total Pay</span>
+                  <span>${weekTotals.totalPay.toFixed(2)}</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {editingShift && (
+            <EditShiftModal
+              shift={editingShift}
+              onSave={saveShift}
+              onCancel={() => setEditingShift(null)}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // Edit Shift Modal Component
+    function EditShiftModal({ shift, onSave, onCancel }) {
+      const [clockIn, setClockIn] = useState(shift.clockIn);
+      const [clockOut, setClockOut] = useState(shift.clockOut);
+
+      const formatForInput = (isoString) => {
+        const date = new Date(isoString);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      };
+
+      const handleSave = () => {
+        onSave({
+          ...shift,
+          clockIn: new Date(clockIn).toISOString(),
+          clockOut: new Date(clockOut).toISOString()
+        });
+      };
+
+      return (
+        <div className="modal">
+          <div className="modal-content">
+            <div className="modal-header">Edit Shift</div>
+            
+            <div className="form-group">
+              <label className="form-label">Clock In</label>
+              <input
+                type="datetime-local"
+                className="form-input"
+                value={formatForInput(clockIn)}
+                onChange={(e) => setClockIn(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Clock Out</label>
+              <input
+                type="datetime-local"
+                className="form-input"
+                value={formatForInput(clockOut)}
+                onChange={(e) => setClockOut(e.target.value)}
+              />
+            </div>
+
+            <div className="modal-actions">
+              <button className="btn" onClick={onCancel}>Cancel</button>
+              <button className="btn btn-primary" onClick={handleSave}>Save</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function EmployerDashboard({ user, t }) {
+      const [view, setView] = useState('dashboard'); // 'dashboard', 'employee-detail', 'settings'
+      const [employees, setEmployees] = useState([]);
+      const [selectedEmployee, setSelectedEmployee] = useState(null);
+      const [employeeShifts, setEmployeeShifts] = useState([]);
+      const [allShifts, setAllShifts] = useState([]); // NEW: All company shifts
+      const [currentWeek, setCurrentWeek] = useState(new Date());
+      const [loading, setLoading] = useState(true);
+
+      useEffect(() => {
+        // Load all employees in company
+        const loadEmployees = async () => {
+          console.log('👥 Loading employees for company:', user.companyId);
+          setLoading(true);
+          
+          try {
+            const employeesSnapshot = await db.collection('users')
+              .where('companyId', '==', user.companyId)
+              .where('role', '==', 'employee')
+              .get();
+            
+            const employeesData = employeesSnapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            }));
+            
+            console.log('✅ Loaded', employeesData.length, 'employees');
+            setEmployees(employeesData);
+          } catch (error) {
+            console.error('❌ Error loading employees:', error);
+          }
+          
+          setLoading(false);
+        };
+        
+        loadEmployees();
+      }, [user.companyId]);
+
+      useEffect(() => {
+        // Load ALL shifts for the company (for dashboard stats)
+        console.log('📊 Loading all company shifts...');
+        
+        const unsubscribe = db.collection('shifts')
+          .where('companyId', '==', user.companyId)
+          .onSnapshot((snapshot) => {
+            const shiftsData = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            }));
+            console.log('✅ Loaded', shiftsData.length, 'company shifts');
+            setAllShifts(shiftsData);
+          }, (error) => {
+            console.error('❌ Error loading company shifts:', error);
+          });
+        
+        return () => unsubscribe();
+      }, [user.companyId]);
+
+      useEffect(() => {
+        // Load selected employee's shifts
+        if (!selectedEmployee) return;
+        
+        console.log('📊 Loading shifts for employee:', selectedEmployee.fullName);
+        
+        const unsubscribe = db.collection('shifts')
+          .where('userId', '==', selectedEmployee.id)
+          .onSnapshot((snapshot) => {
+            const shiftsData = snapshot.docs.map(doc => ({
+              id: doc.id,
+              ...doc.data()
+            }));
+            shiftsData.sort((a, b) => new Date(b.clockIn) - new Date(a.clockIn));
+            console.log('✅ Loaded', shiftsData.length, 'shifts for', selectedEmployee.fullName);
+            setEmployeeShifts(shiftsData);
+          });
+        
+        return () => unsubscribe();
+      }, [selectedEmployee]);
+
+      const viewEmployeeTimesheet = (employee) => {
+        console.log('👁️ Viewing timesheet for:', employee.fullName);
+        setSelectedEmployee(employee);
+        setCurrentWeek(new Date());
+        setView('employee-detail');
+      };
+
+      const getEmployeeWeeklyHours = (employeeId) => {
+        const weekStart = getWeekStart(new Date());
+        const weekEnd = getWeekEnd(new Date());
+        weekEnd.setHours(23, 59, 59, 999);
+        
+        // Use allShifts instead of employeeShifts
+        const shifts = allShifts.filter(shift => {
+          if (shift.userId !== employeeId || !shift.clockOut) return false;
+          const shiftDate = new Date(shift.clockIn);
+          return shiftDate >= weekStart && shiftDate <= weekEnd;
+        });
+        
+        const totalMinutes = shifts.reduce((sum, shift) => sum + (shift.duration || 0), 0);
+        console.log('⏱️ Employee', employeeId, 'hours this week:', totalMinutes / 60, 'hours');
+        return totalMinutes;
+      };
+
+      const getCompanyWeeklyTotals = () => {
+        const weekStart = getWeekStart(new Date());
+        const weekEnd = getWeekEnd(new Date());
+        weekEnd.setHours(23, 59, 59, 999);
+        
+        const shifts = allShifts.filter(shift => {
+          if (!shift.clockOut) return false;
+          const shiftDate = new Date(shift.clockIn);
+          return shiftDate >= weekStart && shiftDate <= weekEnd;
+        });
+        
+        const totalMinutes = shifts.reduce((sum, shift) => sum + (shift.duration || 0), 0);
+        console.log('🏢 Company total hours this week:', totalMinutes / 60, 'hours');
+        return totalMinutes;
+      };
+
+      if (view === 'employee-detail' && selectedEmployee) {
+        return (
+          <EmployerViewTimesheet
+            employer={user}
+            employee={selectedEmployee}
+            shifts={employeeShifts}
+            currentWeek={currentWeek}
+            setCurrentWeek={setCurrentWeek}
+            onBack={() => {
+              setView('dashboard');
+              setSelectedEmployee(null);
+            }}
+            t={t}
+          />
+        );
+      }
+
+      return (
+        <div className="fade-in">
+          <div className="user-info">
+            <div>
+              <div className="user-name">{user.companyName}</div>
+              <div className="user-role">{t.employer}</div>
+            </div>
+          </div>
+
+          {user.companyCode && (
+            <div className="company-code-display">
+              <div className="company-code-label">{t.yourCompanyCode}</div>
+              <div className="company-code">{user.companyCode}</div>
+              <div style={{fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                {t.shareWithEmployees}
+              </div>
+            </div>
+          )}
+
+          <div className="stats-grid" style={{marginBottom: '2rem'}}>
+            <div className="stat-card">
+              <div className="stat-label">Total Employees</div>
+              <div className="stat-value">{employees.length}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">This Week (Company)</div>
+              <div className="stat-value">{formatDuration(getCompanyWeeklyTotals())}</div>
+            </div>
+          </div>
+
+          <div style={{marginBottom: '1rem'}}>
+            <h3 style={{fontSize: '1.25rem', fontWeight: '700', marginBottom: '1rem'}}>
+              👥 Employees
+            </h3>
+          </div>
+
+          {loading ? (
+            <div className="loading">
+              <div className="spinner"></div>
+              <div>Loading employees...</div>
+            </div>
+          ) : employees.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">👥</div>
+              <div>No employees yet</div>
+              <div style={{fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                Share your company code with employees so they can join
+              </div>
+            </div>
+          ) : (
+            <div className="employee-list">
+              {employees.map(employee => (
+                <div key={employee.id} className="employee-card">
+                  <div className="employee-header">
+                    <div>
+                      <div className="employee-name">{employee.fullName}</div>
+                      <div className="employee-email">{employee.email}</div>
+                    </div>
+                    <div className="employee-hours">
+                      <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
+                        This Week
+                      </div>
+                      <div style={{fontSize: '1.25rem', fontWeight: '700', fontFamily: 'JetBrains Mono', color: 'var(--accent)'}}>
+                        {formatDuration(getEmployeeWeeklyHours(employee.id))}
+                      </div>
+                    </div>
+                  </div>
+                  <button 
+                    className="btn btn-primary btn-small" 
+                    onClick={() => viewEmployeeTimesheet(employee)}
+                    style={{width: '100%', marginTop: '0.75rem'}}
+                  >
+                    📋 View Timesheet
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Employer View Employee Timesheet Component
+    function EmployerViewTimesheet({ employer, employee, shifts, currentWeek, setCurrentWeek, onBack, t }) {
+      const [settings, setSettings] = useState({
+        hourlyRate: 15,
+        overtimeRate: 22.50
+      });
+      const [editingRates, setEditingRates] = useState(false);
+      const [newHourlyRate, setNewHourlyRate] = useState('');
+      const [newOvertimeRate, setNewOvertimeRate] = useState('');
+      const [saving, setSaving] = useState(false);
+
+      useEffect(() => {
+        // Load employee's settings
+        const loadSettings = async () => {
+          try {
+            const settingsDoc = await db.collection('userSettings').doc(employee.id).get();
+            if (settingsDoc.exists) {
+              const data = settingsDoc.data();
+              setSettings(data);
+              setNewHourlyRate(data.hourlyRate.toString());
+              setNewOvertimeRate(data.overtimeRate.toString());
+            } else {
+              setNewHourlyRate('15.00');
+              setNewOvertimeRate('22.50');
+            }
+          } catch (error) {
+            console.error('❌ Error loading employee settings:', error);
+          }
+        };
+        loadSettings();
+      }, [employee.id]);
+
+      const handleSaveRates = async () => {
+        const regular = parseFloat(newHourlyRate);
+        const overtime = parseFloat(newOvertimeRate);
+        
+        if (isNaN(regular) || regular <= 0) {
+          alert('Regular hourly rate must be greater than zero!');
+          return;
+        }
+        
+        if (isNaN(overtime) || overtime <= 0) {
+          alert('Overtime rate must be greater than zero!');
+          return;
+        }
+        
+        if (overtime < regular) {
+          if (!confirm('Overtime rate is less than regular rate. Are you sure?')) {
+            return;
+          }
+        }
+        
+        setSaving(true);
+        console.log('💾 Saving pay rates for', employee.fullName);
+        
+        try {
+          const newSettings = {
+            hourlyRate: regular,
+            overtimeRate: overtime
+          };
+          
+          await db.collection('userSettings').doc(employee.id).set(newSettings);
+          
+          setSettings(newSettings);
+          setEditingRates(false);
+          console.log('✅ Pay rates saved!');
+          alert(`✅ Pay rates updated for ${employee.fullName}`);
+        } catch (error) {
+          console.error('❌ Error saving pay rates:', error);
+          alert('Error saving pay rates: ' + error.message);
+        }
+        
+        setSaving(false);
+      };
+
+      const weekShifts = shifts.filter(shift => {
+        if (!shift.clockOut) return false;
+        const weekStart = getWeekStart(currentWeek);
+        const weekEnd = getWeekEnd(currentWeek);
+        weekEnd.setHours(23, 59, 59, 999);
+        const shiftDate = new Date(shift.clockIn);
+        return shiftDate >= weekStart && shiftDate <= weekEnd;
+      }).sort((a, b) => new Date(a.clockIn) - new Date(b.clockIn));
+
+      const calculateShiftPay = (shift, allWeekShifts) => {
+        const shiftIndex = allWeekShifts.findIndex(s => s.id === shift.id);
+        let cumulativeMinutes = 0;
+        
+        for (let i = 0; i < shiftIndex; i++) {
+          cumulativeMinutes += allWeekShifts[i].duration || 0;
+        }
+        
+        const regularMinutes = Math.min(shift.duration, Math.max(0, 40 * 60 - cumulativeMinutes));
+        const overtimeMinutes = Math.max(0, shift.duration - regularMinutes);
+        
+        return {
+          regular: (regularMinutes / 60) * settings.hourlyRate,
+          overtime: (overtimeMinutes / 60) * settings.overtimeRate,
+          total: (regularMinutes / 60) * settings.hourlyRate + (overtimeMinutes / 60) * settings.overtimeRate,
+          regularMinutes,
+          overtimeMinutes
+        };
+      };
+
+      const weekTotals = weekShifts.reduce((acc, shift) => {
+        const pay = calculateShiftPay(shift, weekShifts);
+        return {
+          totalMinutes: acc.totalMinutes + shift.duration,
+          regularMinutes: acc.regularMinutes + pay.regularMinutes,
+          overtimeMinutes: acc.overtimeMinutes + pay.overtimeMinutes,
+          regularPay: acc.regularPay + pay.regular,
+          overtimePay: acc.overtimePay + pay.overtime,
+          totalPay: acc.totalPay + pay.total
+        };
+      }, {
+        totalMinutes: 0,
+        regularMinutes: 0,
+        overtimeMinutes: 0,
+        regularPay: 0,
+        overtimePay: 0,
+        totalPay: 0
+      });
+
+      const goToPreviousWeek = () => {
+        const newWeek = new Date(currentWeek);
+        newWeek.setDate(newWeek.getDate() - 7);
+        setCurrentWeek(newWeek);
+      };
+
+      const goToNextWeek = () => {
+        const newWeek = new Date(currentWeek);
+        newWeek.setDate(newWeek.getDate() + 7);
+        setCurrentWeek(newWeek);
+      };
+
+      const goToCurrentWeek = () => {
+        setCurrentWeek(new Date());
+      };
+
+      const weekStart = getWeekStart(currentWeek);
+      const weekEnd = getWeekEnd(currentWeek);
+      const isCurrentWeek = isSameWeek(currentWeek, new Date());
+
+      return (
+        <div className="fade-in">
+          <button className="btn btn-secondary" onClick={onBack} style={{marginBottom: '1rem'}}>
+            ← Back to Employees
+          </button>
+
+          <div className="employee-timesheet-header">
+            <div className="employee-info-banner">
+              <div>
+                <div style={{fontSize: '1.25rem', fontWeight: '700'}}>{employee.fullName}</div>
+                <div style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>{employee.email}</div>
+              </div>
+              <div style={{textAlign: 'right'}}>
+                <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
+                  Pay Rates
+                </div>
+                <div style={{fontSize: '0.875rem', fontFamily: 'JetBrains Mono'}}>
+                  ${settings.hourlyRate.toFixed(2)}/hr • ${settings.overtimeRate.toFixed(2)}/hr OT
+                </div>
+                <button 
+                  className="btn btn-small" 
+                  onClick={() => setEditingRates(true)}
+                  style={{marginTop: '0.5rem', fontSize: '0.75rem', padding: '0.375rem 0.75rem', minHeight: '32px'}}
+                >
+                  ✏️ Edit Rates
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="timesheet-header">
+            <div className="week-nav">
+              <button onClick={goToPreviousWeek}>←</button>
+              <div className="week-display">
+                {formatDate(weekStart)} - {formatDate(weekEnd)}
+              </div>
+              <button onClick={goToNextWeek}>→</button>
+            </div>
+          </div>
+
+          {!isCurrentWeek && (
+            <button className="btn btn-small" onClick={goToCurrentWeek} style={{marginBottom: '1rem', width: '100%'}}>
+              Go to Current Week
+            </button>
+          )}
+
+          {weekShifts.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon">📋</div>
+              <div>No shifts this week</div>
+            </div>
+          ) : (
+            <>
+              <div className="shift-list">
+                {weekShifts.map((shift) => {
+                  const pay = calculateShiftPay(shift, weekShifts);
+                  const spansMidnight = !isSameDay(new Date(shift.clockIn), new Date(shift.clockOut));
+                  
+                  return (
+                    <div key={shift.id} className="shift-card">
+                      <div className="shift-header">
+                        <div className="shift-date">
+                          {formatDate(shift.clockIn)}
+                          {spansMidnight && <span style={{color: 'var(--warning)', marginLeft: '0.5rem', fontSize: '0.875rem'}}>⚠️ Multi-day</span>}
+                        </div>
+                        <div className="shift-duration">{formatDuration(shift.duration)}</div>
+                      </div>
+                      <div className="shift-time">
+                        {formatTime(shift.clockIn)} - {formatTime(shift.clockOut)}
+                        {spansMidnight && <span style={{color: 'var(--text-secondary)', fontSize: '0.75rem'}}> ({formatDate(shift.clockOut)})</span>}
+                      </div>
+                      {pay.overtimeMinutes > 0 && (
+                        <div style={{fontSize: '0.75rem', color: 'var(--warning)', marginTop: '0.25rem'}}>
+                          Includes {formatDuration(pay.overtimeMinutes)} overtime
+                        </div>
+                      )}
+                      <div className="shift-pay">${pay.total.toFixed(2)}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="summary-card">
+                <div className="summary-title">Week Summary - {employee.fullName}</div>
+                <div className="summary-row">
+                  <span>Total Hours</span>
+                  <span>{formatDuration(weekTotals.totalMinutes)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Regular ({formatDuration(weekTotals.regularMinutes)})</span>
+                  <span>${weekTotals.regularPay.toFixed(2)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Overtime ({formatDuration(weekTotals.overtimeMinutes)})</span>
+                  <span>${weekTotals.overtimePay.toFixed(2)}</span>
+                </div>
+                <div className="summary-row">
+                  <span>Total Pay</span>
+                  <span>${weekTotals.totalPay.toFixed(2)}</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {editingRates && (
+            <div className="modal">
+              <div className="modal-content">
+                <div className="modal-header">Edit Pay Rates - {employee.fullName}</div>
+                
+                <div className="form-group">
+                  <label className="form-label">Regular Hourly Rate ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    className="form-input"
+                    value={newHourlyRate}
+                    onChange={(e) => setNewHourlyRate(e.target.value)}
+                    placeholder="15.00"
+                  />
+                  <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                    Rate for first 40 hours per week
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Overtime Hourly Rate ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    className="form-input"
+                    value={newOvertimeRate}
+                    onChange={(e) => setNewOvertimeRate(e.target.value)}
+                    placeholder="22.50"
+                  />
+                  <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                    Rate after 40 hours per week (typically 1.5x)
+                  </div>
+                </div>
+
+                <div className="rate-preview" style={{marginTop: '1rem'}}>
+                  <div style={{fontSize: '0.875rem', fontWeight: '600', marginBottom: '0.5rem', color: 'var(--text-secondary)'}}>
+                    PREVIEW
+                  </div>
+                  <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0'}}>
+                    <span>Regular:</span>
+                    <span style={{fontWeight: '600', color: 'var(--accent)'}}>${parseFloat(newHourlyRate || 0).toFixed(2)}/hr</span>
+                  </div>
+                  <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0'}}>
+                    <span>Overtime:</span>
+                    <span style={{fontWeight: '600', color: 'var(--accent)'}}>${parseFloat(newOvertimeRate || 0).toFixed(2)}/hr</span>
+                  </div>
+                  <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)'}}>
+                    <span>Multiplier:</span>
+                    <span style={{fontWeight: '600'}}>{(parseFloat(newOvertimeRate || 0) / parseFloat(newHourlyRate || 1)).toFixed(2)}x</span>
+                  </div>
+                </div>
+
+                <div className="modal-actions">
+                  <button className="btn" onClick={() => setEditingRates(false)} disabled={saving}>
+                    Cancel
+                  </button>
+                  <button className="btn btn-primary" onClick={handleSaveRates} disabled={saving}>
+                    {saving ? 'Saving...' : 'Save Rates'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function SetupInstructions() {
+      return (
+        <div className="app">
+          <div className="main" style={{maxWidth: '800px'}}>
+            <div className="auth-card" style={{marginTop: '3rem'}}>
+              <h1 style={{marginBottom: '1rem', fontSize: '2rem'}}>🔧 Firebase Setup Required</h1>
+              <p style={{marginBottom: '1.5rem', color: 'var(--text-secondary)'}}>
+                TimeDock needs Firebase to work. Follow these steps to get started:
+              </p>
+
+              <div style={{background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '0.5rem', marginBottom: '1.5rem'}}>
+                <h3 style={{marginBottom: '1rem', fontSize: '1.25rem'}}>Step 1: Create Firebase Project</h3>
+                <ol style={{paddingLeft: '1.5rem', lineHeight: '1.8'}}>
+                  <li>Go to <a href="https://console.firebase.google.com" target="_blank" style={{color: 'var(--accent)'}}>Firebase Console</a></li>
+                  <li>Click "Add project"</li>
+                  <li>Name it "TimeDock" (or anything you want)</li>
+                  <li>Disable Google Analytics (not needed)</li>
+                  <li>Click "Create project"</li>
+                </ol>
+              </div>
+
+              <div style={{background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '0.5rem', marginBottom: '1.5rem'}}>
+                <h3 style={{marginBottom: '1rem', fontSize: '1.25rem'}}>Step 2: Enable Authentication</h3>
+                <ol style={{paddingLeft: '1.5rem', lineHeight: '1.8'}}>
+                  <li>In Firebase Console, go to "Authentication"</li>
+                  <li>Click "Get started"</li>
+                  <li>Click "Sign-in method" tab</li>
+                  <li>Enable "Email/Password"</li>
+                </ol>
+              </div>
+
+              <div style={{background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '0.5rem', marginBottom: '1.5rem'}}>
+                <h3 style={{marginBottom: '1rem', fontSize: '1.25rem'}}>Step 3: Create Firestore Database</h3>
+                <ol style={{paddingLeft: '1.5rem', lineHeight: '1.8'}}>
+                  <li>Go to "Firestore Database"</li>
+                  <li>Click "Create database"</li>
+                  <li>Start in "Production mode"</li>
+                  <li>Choose any region</li>
+                  <li>Click "Enable"</li>
+                </ol>
+              </div>
+
+              <div style={{background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '0.5rem', marginBottom: '1.5rem'}}>
+                <h3 style={{marginBottom: '1rem', fontSize: '1.25rem'}}>Step 4: Get Your Config</h3>
+                <ol style={{paddingLeft: '1.5rem', lineHeight: '1.8'}}>
+                  <li>Go to Project Settings (gear icon)</li>
+                  <li>Scroll to "Your apps"</li>
+                  <li>Click the web icon {"</>"}</li>
+                  <li>Register app (name it "TimeDock Web")</li>
+                  <li>Copy the firebaseConfig object</li>
+                </ol>
+              </div>
+
+              <div style={{background: 'var(--bg-primary)', padding: '1.5rem', borderRadius: '0.5rem'}}>
+                <h3 style={{marginBottom: '1rem', fontSize: '1.25rem'}}>Step 5: Update This File</h3>
+                <p style={{marginBottom: '0.75rem'}}>Open this HTML file in a text editor and find this section (around line 520):</p>
+                <pre style={{background: 'var(--bg-secondary)', padding: '1rem', borderRadius: '0.5rem', overflow: 'auto', fontSize: '0.875rem'}}>
+{`const firebaseConfig = {
+  apiKey: "YOUR_API_KEY_HERE",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};`}
+                </pre>
+                <p style={{marginTop: '0.75rem'}}>Replace it with your actual Firebase config and reload the page!</p>
+              </div>
+
+              <div style={{marginTop: '2rem', padding: '1rem', background: 'var(--accent-light)', borderRadius: '0.5rem', border: '1px solid var(--accent)'}}>
+                <strong style={{color: 'var(--accent)'}}>💡 Need Help?</strong><br/>
+                <span style={{fontSize: '0.875rem'}}>
+                  Check the Firebase documentation at <a href="https://firebase.google.com/docs/web/setup" target="_blank" style={{color: 'var(--accent)'}}>firebase.google.com/docs/web/setup</a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Settings Page Component
+    function SettingsPage({ user, settings, setSettings, onBack, t }) {
+      const [success, setSuccess] = useState(false);
+
+      return (
+        <div className="fade-in">
+          <button className="btn btn-secondary" onClick={onBack} style={{marginBottom: '1rem'}}>
+            ← Back to Dashboard
+          </button>
+
+          <div className="settings-container">
+            <h2 style={{fontSize: '1.5rem', fontWeight: '700', marginBottom: '1.5rem'}}>
+              ⚙️ Settings
+            </h2>
+
+            <div className="settings-section">
+              <h3 className="settings-section-title">Pay Rates</h3>
+              
+              <div className="alert alert-info" style={{marginBottom: '1.5rem'}}>
+                <strong>ℹ️ Note:</strong> Pay rates are set by your employer. Contact them if you believe these rates are incorrect.
+              </div>
+
+              <div className="rate-preview">
+                <div style={{fontSize: '0.875rem', fontWeight: '600', marginBottom: '0.5rem', color: 'var(--text-secondary)'}}>
+                  YOUR CURRENT RATES
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0'}}>
+                  <span>Regular (hours 1-40):</span>
+                  <span style={{fontWeight: '700', color: 'var(--accent)', fontSize: '1.125rem'}}>${settings.hourlyRate.toFixed(2)}/hr</span>
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', borderTop: '1px solid var(--border)'}}>
+                  <span>Overtime (hours 41+):</span>
+                  <span style={{fontWeight: '700', color: 'var(--accent)', fontSize: '1.125rem'}}>${settings.overtimeRate.toFixed(2)}/hr</span>
+                </div>
+                <div style={{display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', marginTop: '0.5rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)'}}>
+                  <span>OT Multiplier:</span>
+                  <span style={{fontWeight: '600'}}>{(settings.overtimeRate / settings.hourlyRate).toFixed(2)}x</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="settings-section">
+              <h3 className="settings-section-title">Profile Information</h3>
+              
+              <div className="info-row">
+                <span className="info-label">Name:</span>
+                <span className="info-value">{user.fullName}</span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Email:</span>
+                <span className="info-value">{user.email}</span>
+              </div>
+              <div className="info-row">
+                <span className="info-label">Role:</span>
+                <span className="info-value">Employee</span>
+              </div>
+              {user.companyCode && (
+                <div className="info-row">
+                  <span className="info-label">Company Code:</span>
+                  <span className="info-value" style={{fontFamily: 'JetBrains Mono', letterSpacing: '0.1em'}}>{user.companyCode}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Render
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
